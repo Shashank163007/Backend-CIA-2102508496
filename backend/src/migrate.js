@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { parseEnv } from "node:util";
 import pg from "pg";
+import { databaseTls } from "./config/database-tls.js";
 
 const root = new URL("../../database/", import.meta.url);
 
@@ -24,7 +25,7 @@ function connection(value) {
   url.search = "";
   return new pg.Client({
     connectionString: url.href,
-    ssl: local ? false : { rejectUnauthorized: true },
+    ssl: local ? false : databaseTls(),
     connectionTimeoutMillis: 10000,
     application_name: "shopsted-migrations",
   });

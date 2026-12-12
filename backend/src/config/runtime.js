@@ -1,6 +1,7 @@
 ﻿import { configureSession } from "../repositories/db.js";
 import { z } from "zod";
 import pg from "pg";
+import { databaseTls } from "./database-tls.js";
 import { createClient } from "@supabase/supabase-js";
 export function runtime(env) {
   const c = z
@@ -33,7 +34,7 @@ export function runtime(env) {
     throw Error("configuration");
   const pool = new pg.Pool({
     connectionString: c.DATABASE_URL,
-    ssl: { rejectUnauthorized: true },
+    ssl: databaseTls(),
     connectionTimeoutMillis: 5000,
     onConnect: configureSession,
   });

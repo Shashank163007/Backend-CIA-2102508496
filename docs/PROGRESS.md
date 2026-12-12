@@ -1,5 +1,7 @@
 ﻿# Shopsted
 
+Remote migrations 001–003 verified. Runtime configuration complete. Verified TLS and the restricted login through the application pool, read access to all 15 RLS tables, denied schema creation, migration history access, role updates and tracking mutations. Started the backend with node src/server.js from backend. GET /api/v1/health returned HTTP 200 and ready on port 5000. No demo seed executed. Earlier local-only status below is historical.
+
 Local migration tooling ready. CONTRACT_READY remains in effect. Git is now initialized. Earlier Git blockers below are historical. backend/src/migrate.js and package scripts use MIGRATION_DATABASE_URL only for operator commands. See DEPLOYMENT.md for migration, seed and password steps. API default and example port are 5000. Migration 003 covers accounts pending confirmation at installation. No remote changes.
 
 Ran npm.cmd --prefix backend test on isolated PostgreSQL 18. Final result 15 passed including parent, zero failed or skipped. Verified migration rollback, locking, ordered history, checksum drift, separate repeatable seed, RLS on 15 tables, restricted runtime login and pending profile backfill. Supabase project privileges, network, TLS and live Auth still require verification. Operator authorization required before remote migration. PostgreSQL client psql was unavailable on PATH for the later password step.
