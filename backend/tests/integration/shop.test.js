@@ -116,10 +116,25 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
   );
   await t.test("demo CLI is separate and repeatable", async () => {
     await cli("seed");
+    const snapshot = async () =>
+      (
+        await owner.query(`
+      select p.id, p.sku, p.price_paise, i.physical_quantity, i.id inventory_id,
+             img.storage_path, p.category_id
+      from app.products p join app.inventory i on i.product_id=p.id
+      join app.product_images img on img.product_id=p.id order by p.sku
+    `)
+      ).rows;
+    const first = await snapshot();
+    assert.equal(first.length, 30);
+    assert.equal(new Set(first.map((p) => p.category_id)).size, 6);
+    assert.equal(new Set(first.map((p) => p.storage_path)).size, 30);
+    assert.ok(first.every((p) => p.price_paise > 0 && p.physical_quantity > 0));
     await cli("seed");
+    assert.deepEqual(await snapshot(), first);
     assert.equal(
       (await owner.query("select * from app.inventory_movements")).rowCount,
-      2,
+      30,
     );
     assert.equal((await owner.query("select * from app.orders")).rowCount, 0);
   });
@@ -160,7 +175,11 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       pool,
       origins: [],
       auth: { getUser: async (key) => ({ data: { user: users[key] } }) },
-      bucket: {},
+      bucket: {
+        getPublicUrl: (path) => ({
+          data: { publicUrl: "https://images.invalid/" + path },
+        }),
+      },
     }),
   );
   await api.get("/api/v1/health").expect(200);

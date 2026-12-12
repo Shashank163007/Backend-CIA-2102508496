@@ -1,5 +1,7 @@
 ﻿# Shopsted
 
+Demonstration catalogue verified on Supabase. Ran npm.cmd --prefix backend test (15 passed), npm.cmd --prefix backend run seed:demo twice and node --env-file=backend/.env backend/src/demo-images.js. The second seed preserved record IDs and quantities. Six categories, 30 SKUs, 30 inventory rows, 1,136 units, 30 opening movements and 30 WebP illustrations. Verified live category filters, pages of 20 and 10, all product details, stock, prices and anonymous image downloads. No orders seeded.
+
 Remote migrations 001–003 verified. Runtime configuration complete. Verified TLS and the restricted login through the application pool, read access to all 15 RLS tables, denied schema creation, migration history access, role updates and tracking mutations. Started the backend with node src/server.js from backend. GET /api/v1/health returned HTTP 200 and ready on port 5000. No demo seed executed. Earlier local-only status below is historical.
 
 Local migration tooling ready. CONTRACT_READY remains in effect. Git is now initialized. Earlier Git blockers below are historical. backend/src/migrate.js and package scripts use MIGRATION_DATABASE_URL only for operator commands. See DEPLOYMENT.md for migration, seed and password steps. API default and example port are 5000. Migration 003 covers accounts pending confirmation at installation. No remote changes.
