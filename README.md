@@ -7,6 +7,8 @@ https://github.com/Shashank163007/Backend-CIA-2102508496
 See [API](docs/API.md), [database](docs/DATABASE.md), [deployment](docs/DEPLOYMENT.md), [testing](docs/TESTING.md) and [progress](docs/PROGRESS.md).
 
 ## Backend setup
+
+For transactional email, see [worker configuration and delivery safeguards](docs/EMAIL.md). The mail worker is a separate process.
 Use Node 24 LTS and npm 11. From the project root in PowerShell run
 
 ```powershell

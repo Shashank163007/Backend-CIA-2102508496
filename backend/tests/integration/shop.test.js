@@ -4,6 +4,8 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
 import { run } from "../../src/migrate.js";
+import { deliverNext } from "../../src/services/email.js";
+import { claimEmail, finishEmail } from "../../src/repositories/email.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { tmpdir } from "node:os";
@@ -37,7 +39,7 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
   await owner.connect();
 
   await owner.query(
-    "create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb,email_confirmed_at timestamptz)",
+    "create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,raw_user_meta_data jsonb,email_confirmed_at timestamptz,email text)",
   );
   // The initial session retains fixture ownership. New logins use a non-superuser.
   await owner.query(
@@ -77,13 +79,14 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
         "001_security.sql",
         "002_tables.sql",
         "003_access.sql",
+        "004_email_outbox.sql",
       ]);
       assert.match((await cli("migrate")).stdout, /committed: 0/);
       await owner.query("alter role postgres reset role");
       const history = await owner.query(
         "select * from shopsted_ops.history order by version",
       );
-      assert.equal(history.rowCount, 3);
+      assert.equal(history.rowCount, 4);
       await owner.query(
         "update shopsted_ops.history set checksum='changed' where version=1",
       );
@@ -190,13 +193,52 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       email_confirmed_at: name === "pending" ? null : new Date(),
     };
     await owner.query(
-      'insert into auth.users values($1,\'{"role":"admin"}\',now())',
-      [id],
+      'insert into auth.users values($1,\'{"role":"admin"}\',$2,$3)',
+      [id, users[name].email_confirmed_at, name + "@example.test"],
     );
   }
   await owner.query("update app.profiles set role='admin' where id=$1", [
     users.admin.id,
   ]);
+  const queue = async () =>
+    (
+      await owner.query(
+        "select kind,state,attempts from shopsted_ops.email_outbox order by id",
+      )
+    ).rows;
+  await t.test(
+    "welcome only on first verification, no direct queue access or duplicate claims",
+    async () => {
+      assert.equal((await queue()).length, 3);
+      await owner.query(
+        "update auth.users set email_confirmed_at=now() where id=$1",
+        [users.pending.id],
+      );
+      await owner.query(
+        "update auth.users set email_confirmed_at=now() where id=$1",
+        [users.pending.id],
+      );
+      assert.equal((await queue()).length, 4);
+      await owner.query(
+        "update auth.users set email_confirmed_at=null where id=$1",
+        [users.pending.id],
+      );
+      await assert.rejects(
+        pool.query("select * from shopsted_ops.email_outbox"),
+        { code: "42501" },
+      );
+      const jobs = (
+        await Promise.all(Array.from({ length: 6 }, () => claimEmail(pool)))
+      ).filter(Boolean);
+      assert.equal(new Set(jobs.map((j) => j.id)).size, 4);
+      assert.equal(jobs.filter((j) => !j.recipient).length, 1);
+      for (const job of jobs) {
+        assert.equal(job.kind, "welcome");
+        await finishEmail(pool, job, job.recipient ? "sent" : "skipped");
+      }
+      assert.equal(await claimEmail(pool), null);
+    },
+  );
   const call = (method, path, who = "alice", body) =>
     api[method]("/api/v1" + path)
       .auth(who, { type: "bearer" })
@@ -276,6 +318,41 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       );
     },
   );
+  await t.test(
+    "one order notification per checkout and bounded SMTP retries before cancellation",
+    async () => {
+      assert.deepEqual(
+        (await queue()).slice(4).map((x) => x.kind),
+        ["order_placed", "cancelled"],
+      );
+      const seen = [];
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        const outcome = await deliverNext(pool, async (job) => {
+          seen.push(job);
+          throw Object.assign(Error("transient"), { responseCode: 451 });
+        });
+        assert.equal(outcome, attempt === 5 ? "failed" : "retry");
+        if (attempt < 5) {
+          assert.equal(await claimEmail(pool), null);
+          await owner.query(
+            "update shopsted_ops.email_outbox set available_at=now() where kind='order_placed'",
+          );
+        }
+      }
+      assert.equal(seen.length, 5);
+      assert.equal(new Set(seen.map((j) => j.id)).size, 1);
+      assert.equal(seen[0].recipient, "alice@example.test");
+      assert.equal(seen[0].order.items[0].quantity, 1);
+      assert.equal((await queue())[4].state, "failed");
+      const cancellation = await claimEmail(pool);
+      assert.equal(cancellation.kind, "cancelled");
+      await finishEmail(pool, cancellation, "sent");
+      assert.equal(
+        (await pool.query("select status from orders")).rows[0].status,
+        "cancelled",
+      );
+    },
+  );
   await t.test("dispatch, transition guards, COD and privacy", async () => {
     await add("alice").expect(200);
     const order = await data(place(), 201);
@@ -321,6 +398,18 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       "trackingId",
     ]);
     assert.equal(tracking.timeline.length, 10);
+    assert.deepEqual(
+      (await queue()).slice(6).map((x) => x.kind),
+      [
+        "order_placed",
+        "confirmed",
+        "packed",
+        "shipped",
+        "delayed",
+        "out_for_delivery",
+        "delivered",
+      ],
+    );
     assert.doesNotMatch(
       JSON.stringify(tracking),
       /private|9000000000|updatedBy|payment|userId/,
@@ -376,7 +465,9 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
           )
         ).rows;
       const before = await snapshot();
+      const beforeQueue = await queue();
       await place().expect(500);
+      assert.deepEqual(await queue(), beforeQueue);
       assert.deepEqual(await snapshot(), before);
       await owner.query(
         "alter table app.tracking_events disable trigger fail_once",
@@ -393,6 +484,54 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       0,
     );
   });
+  await t.test(
+    "failed delivery and returned notifications follow committed transitions",
+    async () => {
+      const {
+        rows: [shipment],
+      } = await pool.query(
+        "select id from shipments where current_status='order_placed'",
+      );
+      let expectedStatus = "order_placed";
+      for (const status of [
+        "confirmed",
+        "packed",
+        "shipped",
+        "in_transit",
+        "reached_hub",
+        "out_for_delivery",
+        "failed_attempt",
+        "returned_to_sender",
+      ]) {
+        await call(
+          "patch",
+          "/admin/shipments/" + shipment.id + "/status",
+          "admin",
+          { expectedStatus, status },
+        ).expect(200);
+        expectedStatus = status;
+      }
+      assert.deepEqual(
+        (await queue()).slice(-2).map((row) => row.kind),
+        ["failed_attempt", "returned_to_sender"],
+      );
+    },
+  );
+  await t.test(
+    "abandoned claims expire and stale workers cannot acknowledge retries",
+    async () => {
+      const first = await claimEmail(pool);
+      await owner.query(
+        "update shopsted_ops.email_outbox set available_at=now()-interval '1 day' where id=$1",
+        [first.id],
+      );
+      const next = await claimEmail(pool);
+      assert.equal(first.id, next.id);
+      assert.notEqual(first.lease, next.lease);
+      await assert.rejects(finishEmail(pool, first, "sent"), /lease expired/);
+      await finishEmail(pool, next, "sent");
+    },
+  );
   await t.test(
     "runtime cannot promote accounts or edit tracking history",
     async () => {

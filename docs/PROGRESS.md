@@ -1,5 +1,7 @@
 ﻿# Shopsted
 
+Transactional mail implemented locally. See [EMAIL.md](EMAIL.md). Migration 004 is pending approval. Ran npm.cmd --prefix backend test with isolated PostgreSQL and injected mail transport, 22 passed and zero failed. Existing SMTP settings passed offline validation. Tracking currently points to localhost. No worker started, live mail sent or remote configuration changed in this phase. Confirm native password-change notification settings in Supabase Auth before release.
+
 Demonstration catalogue verified on Supabase. Ran npm.cmd --prefix backend test (15 passed), npm.cmd --prefix backend run seed:demo twice and node --env-file=backend/.env backend/src/demo-images.js. The second seed preserved record IDs and quantities. Six categories, 30 SKUs, 30 inventory rows, 1,136 units, 30 opening movements and 30 WebP illustrations. Verified live category filters, pages of 20 and 10, all product details, stock, prices and anonymous image downloads. No orders seeded.
 
 Remote migrations 001–003 verified. Runtime configuration complete. Verified TLS and the restricted login through the application pool, read access to all 15 RLS tables, denied schema creation, migration history access, role updates and tracking mutations. Started the backend with node src/server.js from backend. GET /api/v1/health returned HTTP 200 and ready on port 5000. No demo seed executed. Earlier local-only status below is historical.
