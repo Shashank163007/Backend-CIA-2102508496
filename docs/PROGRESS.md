@@ -1,0 +1,18 @@
+﻿# Shopsted
+
+Local migration tooling ready. CONTRACT_READY remains in effect. Git is now initialized. Earlier Git blockers below are historical. backend/src/migrate.js and package scripts use MIGRATION_DATABASE_URL only for operator commands. See DEPLOYMENT.md for migration, seed and password steps. API default and example port are 5000. Migration 003 covers accounts pending confirmation at installation. No remote changes.
+
+Ran npm.cmd --prefix backend test on isolated PostgreSQL 18. Final result 15 passed including parent, zero failed or skipped. Verified migration rollback, locking, ordered history, checksum drift, separate repeatable seed, RLS on 15 tables, restricted runtime login and pending profile backfill. Supabase project privileges, network, TLS and live Auth still require verification. Operator authorization required before remote migration. PostgreSQL client psql was unavailable on PATH for the later password step.
+A — CONTRACT_READY. API.md and DATABASE.md define v1 and 15 core tables including inventory_movements. Parallel ownership in AGENTS.md and IMPLEMENTATION.md. Updated README and UI-UX. Inspected six historical Stitch screens. Node v24.22.0, npm 11.19.1. git status --short and git remote failed because this directory lacks Git metadata. Operator must supply a checkout for commits. No application tests in A.
+
+B — Created .gitignore, backend package and lock, .env.example, src/config, server, app, database/migrations/001–003 and database/seeds/001_demo.sql. Installed dependencies with npm.cmd --prefix backend install --save-exact express@5 pg @supabase/supabase-js zod helmet cors express-rate-limit multer dotenv sharp and npm.cmd --prefix backend install -D --save-exact supertest embedded-postgres@18.1.0-beta.16 prettier. npm reported zero vulnerabilities. Earlier PostgreSQL package selectors were unavailable. Health smoke test and isolated migration/seed test passed after correcting cleanup order. Windows sandbox blocked user lookup, so local PostgreSQL tests ran outside it.
+
+C — Added routes, controllers, middleware, validators, repositories and services under backend/src. npm.cmd --prefix backend test reported 3 passing including the parent. Covered verification checks using identity fixtures, metadata isolation, address ownership and cart changes.
+
+D — Added constants/states and fulfilment repositories, services, routes and integration coverage. Same command reported 5 passing including the parent. Verified simultaneous retries, price mismatch, release, order privacy, status guards, dispatch, COD and public projection.
+
+E — Added admin repositories and services, upload middleware, dashboard queries, backend/tests/integration and unit checks. Same command reported 9 passing before final additions. Last-unit race, injected rollback, product deactivation, adjustment bounds and restricted grants passed.
+
+F — Updated README, DEPLOYMENT, TESTING and backend/render.yaml. Formatted with node backend/node_modules/prettier/bin/prettier.cjs --write backend/src backend/tests backend/package.json. Final npm.cmd --prefix backend test reported 11 passed including the parent, 0 failed, 0 skipped. Includes suspended accounts, client schema denial, session role checks and image validation. Branding search found no historical names or ID prefixes in owned sources.
+
+Operator action — Supply a Git checkout for versioning. Configure a dedicated Supabase project following DEPLOYMENT.md and authorize remote migration and seed separately. Configure local backend/.env privately, Auth, SMTP and Storage. Verify T01–T24 end to end before release. Live token, email, Storage, hosted database, browser and deployment checks remain unexecuted. No remote operations, provisioning, push or deployment.

@@ -1,0 +1,28 @@
+﻿# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Logs
+*.log
+logs/
+
+# Credentials
+*.pem
+*.key
+
+# Cache
+.cache/
+.vite/
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
