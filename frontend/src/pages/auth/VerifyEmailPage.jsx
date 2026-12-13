@@ -60,7 +60,9 @@ export function VerifyEmailPage() {
       })
 
       if (error || !data?.session) {
-        setErrorMsg(error?.message || 'Invalid or expired verification code. Please check and try again.')
+        setErrorMsg(error?.code === 'otp_expired'
+          ? 'This code is invalid or expired. Use the latest signup code. If you already verified your email, sign in instead.'
+          : error?.message || 'Invalid or expired verification code. Please check and try again.')
         return
       }
 
@@ -98,7 +100,8 @@ export function VerifyEmailPage() {
         return
       }
       setCooldown(RESEND_COOLDOWN_SECONDS)
-      setInfoMsg(`A new verification code has been dispatched to ${email.trim()}.`)
+      setOtp('')
+      setInfoMsg('If your email still needs verification, check your inbox and spam folder for the latest code.')
     } catch {
       setErrorMsg('Unable to resend verification code.')
     } finally {
@@ -109,18 +112,21 @@ export function VerifyEmailPage() {
   return (
     <AuthCard
       title="Verify your email"
-      subtitle={`Enter the ${OTP_LENGTH}-digit verification code sent to your email address.`}
+      subtitle={`If your email needs verification, enter the latest ${OTP_LENGTH}-digit signup code. Already verified? Sign in instead.`}
       footer={
         <p className="font-body text-body-sm text-text-secondary text-center">
-          Already verified?{' '}
           <Link to="/login" className="font-label text-accent hover:underline">
-            Return to sign in
+            Sign in
+          </Link>
+          {' · '}
+          <Link to="/forgot-password" className="font-label text-accent hover:underline">
+            Forgot password?
           </Link>
         </p>
       }
     >
       {errorMsg && <AlertBanner variant="error" title="Verification failed" message={errorMsg} />}
-      {infoMsg && <AlertBanner variant="info" title="Code sent" message={infoMsg} />}
+      {infoMsg && <AlertBanner variant="info" title="Resend requested" message={infoMsg} />}
 
       <form onSubmit={handleVerify} className="flex flex-col gap-md">
         <div className="flex flex-col gap-xs">
@@ -140,7 +146,7 @@ export function VerifyEmailPage() {
 
         <div className="flex flex-col gap-xs">
           <span className="font-label text-label-md text-text-primary">Verification code</span>
-          <OtpInput value={otp} onChange={setOtp} disabled={submitting} />
+          <OtpInput value={otp} onChange={setOtp} disabled={submitting || resending} />
           <p className="font-body text-body-sm text-text-muted">
             Paste or enter the {OTP_LENGTH}-digit code from your confirmation email.
           </p>
@@ -148,7 +154,7 @@ export function VerifyEmailPage() {
 
         <button
           type="submit"
-          disabled={submitting || !isConfigured || !email.trim() || !isCompleteOtp(otp)}
+          disabled={submitting || resending || !isConfigured || !email.trim() || !isCompleteOtp(otp)}
           className="h-10 mt-xs rounded-md bg-accent text-on-accent hover:bg-accent-hover disabled:opacity-50 font-label text-label-lg transition-colors duration-state-change"
         >
           {submitting ? 'Verifying...' : 'Verify email'}

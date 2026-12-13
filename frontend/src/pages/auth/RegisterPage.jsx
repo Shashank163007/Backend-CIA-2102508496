@@ -51,7 +51,11 @@ export function RegisterPage() {
         },
       })
 
-      if (error) {
+      // Supabase may mask a duplicate as a successful signup with no identities.
+      // Use the same neutral next step for both responses to protect account privacy.
+      const duplicate = ['user_already_exists', 'email_exists'].includes(error?.code)
+        || (!error?.code && /^user already registered\.?$/i.test(error?.message || ''))
+      if (error && !duplicate) {
         setErrorMsg(error.message || 'Could not create account. Please try again.')
         return
       }
