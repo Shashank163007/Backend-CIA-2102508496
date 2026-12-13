@@ -1,6 +1,8 @@
 # Shopsted progress
 
-## Local Vercel preparation after v1.0.0-rc.1
+## v1.0.0-rc.2 · Vercel preparation
+
+Release checks passed with 28 backend tests, frontend ESLint and a Vite production build. Vite reported a main chunk over 500 kB. The existing SPA fallback rewrites deep links to /index.html. The configured public Supabase bucket product-images matched the live bucket and a catalogue image returned HTTP 200 as WebP. Updated the deployment examples to match. Hosted smoke testing remains pending.
 
 Added a production Express entry, a limited shared session pool, post-commit mail scheduling and one authenticated daily recovery job. The local server and worker remain available. Ran `npm.cmd --prefix backend test` with isolated PostgreSQL and offline mail transport. All 28 tests passed. See [Vercel settings](VERCEL.md) for runtime limits and hosted checks. No new database migration, push or deployment was performed.
 

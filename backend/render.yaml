@@ -22,4 +22,4 @@
       - key: FRONTEND_ORIGIN
         sync: false
       - key: STORAGE_BUCKET
-        value: shopsted-products
+        value: product-images

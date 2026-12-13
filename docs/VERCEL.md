@@ -32,7 +32,7 @@ Use the actual assigned HTTPS origins below, without trailing slashes. Set secre
 | SUPABASE_URL | Project HTTPS URL |
 | SUPABASE_PUBLISHABLE_KEY | Project publishable key for Auth |
 | SUPABASE_SERVICE_ROLE_KEY | Server-only Storage service key |
-| STORAGE_BUCKET | shopsted-products |
+| STORAGE_BUCKET | product-images |
 | DATABASE_URL | Supabase Session pooler, TCP 5432, shopsted_runtime.PROJECTREF username, percent-encoded password, postgres database, no query string |
 | SMTP_HOST | smtp.gmail.com |
 | SMTP_PORT | 587 |
