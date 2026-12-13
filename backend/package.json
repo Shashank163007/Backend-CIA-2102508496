@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "mail:worker": "node src/mail-worker.js",
     "migrate": "node src/migrate.js migrate",
+    "admin:provision": "node src/provision-admin.js",
     "seed:demo": "node src/migrate.js seed",
     "test": "node --test"
   },

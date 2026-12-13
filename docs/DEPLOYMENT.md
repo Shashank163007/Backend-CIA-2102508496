@@ -34,15 +34,10 @@ Use the direct PostgreSQL host or Supabase session pooler on port 5432. Set DATA
 
 Create public bucket shopsted-products with 5 MiB limit and image/webp allowed. Express accepts JPEG, PNG or WebP, decodes and converts to WebP. Ensure no client write policies cover this bucket including broad storage.objects policies. Only the backend uses the service role for Storage. Review orphaned objects or broken links after interrupted operations because Storage and PostgreSQL commits are separate.
 
-Enable email confirmation and configure signup and recovery templates with {{ .Token }} and custom SMTP. Set the app site URL and allowlisted redirects. Test registration and recovery with an external inbox. For admin provisioning, verify the intended account's UUID and email in Auth after confirmation. With separate operator authorization run in the SQL editor after substituting that verified UUID
+Enable email confirmation and configure signup and recovery templates with {{ .Token }} and custom SMTP. Set the app site URL and allowlisted redirects. Test registration and recovery with an external inbox.
 
-```sql
-update app.profiles p set role='admin', updated_at=now()
-from auth.users u where u.id=p.id and p.id='<verified UUID>'::uuid
-and u.email_confirmed_at is not null and p.account_status='active'
-returning p.id,p.role;
-```
+For authorized administrator provisioning on Windows, run `npm.cmd --prefix backend run admin:provision` locally from the root. The operator-only command uses the project and migration owner settings in backend/.env over verified TLS. Enter the exact verified email in the private dialog. OK promotes that one active profile. Cancel exits without changing any profile. The command verifies the committed role and is safe to repeat. Keep operator credentials off deployed servers.
 
-Expect exactly one matching row. Verify GET /me. Never expose this operation as a route.
+Sign out and back in at /login with the separate administrator account. Verify /api/v1/me returns role admin in the browser Network response and /admin opens. In another browser session confirm a customer cannot open /admin. Never share tokens or request headers.
 
 Use backend/render.yaml as the Blueprint path with the repository root as context. Supply secret settings through the host and use its PORT. After authorization verify HTTPS readiness, CORS, Auth, image writes and T01–T24 on isolated records. Keep the previous service revision available for rollback.

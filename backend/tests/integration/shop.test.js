@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdtemp } from "node:fs/promises";
 import { run } from "../../src/migrate.js";
+import { provisionAdmin } from "../../src/provision-admin.js";
 import { deliverNext } from "../../src/services/email.js";
 import { claimEmail, finishEmail } from "../../src/repositories/email.js";
 import { execFile } from "node:child_process";
@@ -197,9 +198,20 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       [id, users[name].email_confirmed_at, name + "@example.test"],
     );
   }
-  await owner.query("update app.profiles set role='admin' where id=$1", [
-    users.admin.id,
-  ]);
+  await t.test("operator promotion is exact, verified, isolated and repeatable", async () => {
+    const others = async () => (await owner.query(
+      "select * from app.profiles where id<>$1 order by id", [users.admin.id],
+    )).rows;
+    const before = await others();
+    await assert.rejects(provisionAdmin(owner, "missing@example.test"), /exactly one/);
+    await assert.rejects(provisionAdmin(owner, "Admin@example.test"), /exactly one/);
+    await assert.rejects(provisionAdmin(owner, "pending@example.test"), /not verified/);
+    await assert.rejects(provisionAdmin(owner, "admin@example.test "), /Invalid email/);
+    await assert.rejects(pool.query("select email from auth.users"), {code:"42501"});
+    assert.match(await provisionAdmin(owner, "admin@example.test"), /Promoted one/);
+    assert.match(await provisionAdmin(owner, "admin@example.test"), /Already admin/);
+    assert.deepEqual(await others(), before);
+  });
   const queue = async () =>
     (
       await owner.query(
