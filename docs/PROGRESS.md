@@ -1,5 +1,9 @@
 # Shopsted progress
 
+## Local Vercel preparation after v1.0.0-rc.1
+
+Added a production Express entry, a limited shared session pool, post-commit mail scheduling and one authenticated daily recovery job. The local server and worker remain available. Ran `npm.cmd --prefix backend test` with isolated PostgreSQL and offline mail transport. All 28 tests passed. See [Vercel settings](VERCEL.md) for runtime limits and hosted checks. No new database migration, push or deployment was performed.
+
 ## v1.0.0-rc.1 · 13 December 2026
 
 The customer storefront, administrator dashboard, Express API, database migrations and transactional mail worker are ready for this release candidate. No deployment was performed for this checkpoint.

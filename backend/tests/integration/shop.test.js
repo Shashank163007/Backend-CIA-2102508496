@@ -174,9 +174,14 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
   });
 
   const users = {};
+  let scheduled = 0;
   const api = request(
     createApp({
       pool,
+      mail: {
+        schedule: () => scheduled++,
+        recover: (_req, res) => res.sendStatus(204),
+      },
       origins: [],
       auth: { getUser: async (key) => ({ data: { user: users[key] } }) },
       bucket: {
@@ -198,20 +203,47 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       [id, users[name].email_confirmed_at, name + "@example.test"],
     );
   }
-  await t.test("operator promotion is exact, verified, isolated and repeatable", async () => {
-    const others = async () => (await owner.query(
-      "select * from app.profiles where id<>$1 order by id", [users.admin.id],
-    )).rows;
-    const before = await others();
-    await assert.rejects(provisionAdmin(owner, "missing@example.test"), /exactly one/);
-    await assert.rejects(provisionAdmin(owner, "Admin@example.test"), /exactly one/);
-    await assert.rejects(provisionAdmin(owner, "pending@example.test"), /not verified/);
-    await assert.rejects(provisionAdmin(owner, "admin@example.test "), /Invalid email/);
-    await assert.rejects(pool.query("select email from auth.users"), {code:"42501"});
-    assert.match(await provisionAdmin(owner, "admin@example.test"), /Promoted one/);
-    assert.match(await provisionAdmin(owner, "admin@example.test"), /Already admin/);
-    assert.deepEqual(await others(), before);
-  });
+  await t.test(
+    "operator promotion is exact, verified, isolated and repeatable",
+    async () => {
+      const others = async () =>
+        (
+          await owner.query(
+            "select * from app.profiles where id<>$1 order by id",
+            [users.admin.id],
+          )
+        ).rows;
+      const before = await others();
+      await assert.rejects(
+        provisionAdmin(owner, "missing@example.test"),
+        /exactly one/,
+      );
+      await assert.rejects(
+        provisionAdmin(owner, "Admin@example.test"),
+        /exactly one/,
+      );
+      await assert.rejects(
+        provisionAdmin(owner, "pending@example.test"),
+        /not verified/,
+      );
+      await assert.rejects(
+        provisionAdmin(owner, "admin@example.test "),
+        /Invalid email/,
+      );
+      await assert.rejects(pool.query("select email from auth.users"), {
+        code: "42501",
+      });
+      assert.match(
+        await provisionAdmin(owner, "admin@example.test"),
+        /Promoted one/,
+      );
+      assert.match(
+        await provisionAdmin(owner, "admin@example.test"),
+        /Already admin/,
+      );
+      assert.deepEqual(await others(), before);
+    },
+  );
   const queue = async () =>
     (
       await owner.query(
@@ -261,6 +293,7 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
     for (const name of ["invalid", "pending"])
       await call("get", "/me", name).expect(401);
     assert.equal((await data(call("get", "/me"))).role, "customer");
+    assert.equal(scheduled, 1);
     await call("patch", "/me", "alice", { role: "admin" }).expect(422);
   });
   const product = (await data(call("get", "/products?q=Headphones")))[0];
@@ -306,11 +339,13 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
         134800,
       );
       await place("alice", { ...body, expectedTotalPaise: 1 }).expect(409);
+      const beforeCheckout = scheduled;
       const key = randomUUID();
       const pair = await Promise.all([
         place("alice", body, key),
         place("alice", body, key),
       ]);
+      assert.equal(scheduled, beforeCheckout + 1);
       assert.deepEqual(pair.map((x) => x.status).sort(), [200, 201]);
       const order = pair[0].body.data;
       assert.equal(order.id, pair[1].body.data.id);
@@ -323,6 +358,7 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
         call("post", path + "/cancel", "alice", { reason: "private reason" });
       assert.equal((await data(cancel())).payment.status, "cancelled");
       await cancel().expect(409);
+      assert.equal(scheduled, beforeCheckout + 2);
       assert.equal(
         (await data(call("get", "/products/" + product.slug)))
           .availableQuantity,
@@ -379,6 +415,7 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
         internalRemarks: "private note",
         location: "Pune",
       });
+    const beforeDispatch = scheduled;
     await change("delivered", true).expect(409);
     for (const status of [
       "confirmed",
@@ -410,6 +447,7 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
       "trackingId",
     ]);
     assert.equal(tracking.timeline.length, 10);
+    assert.equal(scheduled, beforeDispatch + 9);
     assert.deepEqual(
       (await queue()).slice(6).map((x) => x.kind),
       [
@@ -478,7 +516,9 @@ test("Shopsted on isolated PostgreSQL", async (t) => {
         ).rows;
       const before = await snapshot();
       const beforeQueue = await queue();
+      const beforeRollback = scheduled;
       await place().expect(500);
+      assert.equal(scheduled, beforeRollback);
       assert.deepEqual(await queue(), beforeQueue);
       assert.deepEqual(await snapshot(), before);
       await owner.query(

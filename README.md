@@ -10,6 +10,8 @@ The operator verified the customer-to-admin order lifecycle against live Supabas
 
 ## Local setup
 
+For hosted setup see [Vercel Hobby deployment](docs/VERCEL.md). The backend Vercel entry uses bounded background mail processing and secured daily recovery. Local development retains the standalone worker.
+
 Use Node.js 24 LTS and npm 11. From the project root in PowerShell, install dependencies and create any missing local configuration files.
 
 ```powershell

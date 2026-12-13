@@ -6,9 +6,11 @@ import { randomUUID } from "node:crypto";
 import { database, ready } from "./repositories/db.js";
 import { check } from "./utils/errors.js";
 import { routes } from "./routes/api.js";
-export function createApp({ pool, origins, auth, bucket, trustProxy = 0 }) {
-  const app = express(),
-    db = database(pool);
+export function createApp(
+  { pool, origins, auth, bucket, trustProxy = 0, mail },
+  app = express(),
+) {
+  const db = database(pool);
   if (trustProxy) app.set("trust proxy", trustProxy);
   app.disable("x-powered-by");
   app.use(
@@ -35,7 +37,8 @@ export function createApp({ pool, origins, auth, bucket, trustProxy = 0 }) {
     check(await ready(db).catch(() => false), 503, "UNAVAILABLE");
     res.json({ data: { service: "shopsted", status: "ready" } });
   });
-  app.use("/api/v1", limit(240), routes({ db, auth, bucket, limit }));
+  if (mail) app.get("/internal/cron/mail", mail.recover);
+  app.use("/api/v1", limit(240), routes({ db, auth, bucket, limit, mail }));
   app.use(() => check(false));
   app.use((err, req, res, next) => {
     const status =
@@ -67,12 +70,10 @@ export function createApp({ pool, origins, auth, bucket, trustProxy = 0 }) {
           code,
         }),
       );
-    res
-      .status(status)
-      .json({
-        error: { code, message: code.replaceAll("_", " "), details: [] },
-        requestId: req.id,
-      });
+    res.status(status).json({
+      error: { code, message: code.replaceAll("_", " "), details: [] },
+      requestId: req.id,
+    });
   });
   return app;
 }

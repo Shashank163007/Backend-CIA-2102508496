@@ -3,7 +3,7 @@ import { z } from "zod";
 import pg from "pg";
 import { databaseTls } from "./database-tls.js";
 import { createClient } from "@supabase/supabase-js";
-export function runtime(env) {
+export function runtime(env, { serverless = false } = {}) {
   const c = z
     .object({
       TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
@@ -21,6 +21,7 @@ export function runtime(env) {
   const db = new URL(c.DATABASE_URL);
   if (
     !/^shopsted_runtime(\.[a-z0-9]+)?$/.test(db.username) ||
+    (serverless && db.port && db.port !== "5432") ||
     db.search ||
     !db.password ||
     origins.some(
@@ -33,6 +34,11 @@ export function runtime(env) {
   )
     throw Error("configuration");
   const pool = new pg.Pool({
+    ...(serverless && {
+      max: 2,
+      idleTimeoutMillis: 5000,
+      allowExitOnIdle: true,
+    }),
     connectionString: c.DATABASE_URL,
     ssl: databaseTls(),
     connectionTimeoutMillis: 5000,

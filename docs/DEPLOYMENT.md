@@ -1,4 +1,8 @@
-﻿# Deployment runbook (proposed Vercel + Render)
+﻿# Shopsted deployment runbook
+
+Use [Vercel Hobby setup](VERCEL.md) for the two-project deployment, production variables, serverless mail, cron security and platform limits. The existing live Supabase project has migrations 001–004. The installation steps below apply to fresh projects. The persistent server and Render instructions are alternatives only.
+
+## Fresh setup and persistent server alternative
 1. Create Supabase project, save secrets locally; configure Email Auth, SMTP, approved origins/redirect URLs, signup/recovery templates. Test external Gmail OTP early.
 2. Use dashboard Connect session pooler URI if direct IPv6 unavailable. Create restricted app DB role and private schema using migration/admin connection; retain admin migration credentials outside runtime. Apply migrations and seed categories/products/one warehouse. No production fake orders. Create admin account via dashboard/verified signup and promote via operator SQL. Never commit actual credentials.
 3. Backend environment template: PORT, NODE_ENV, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, SUPABASE_SERVICE_ROLE_KEY (Storage only), DATABASE_URL (restricted app role), FRONTEND_ORIGIN, STORAGE_BUCKET. Frontend: VITE_API_BASE_URL (including /api/v1), VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY. Use platform secret settings. Validate config at startup. Ignore .env and variants except examples.

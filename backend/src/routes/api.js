@@ -12,6 +12,12 @@ import * as r from "../repositories/shop.js";
 import { shop } from "../services/shop.js";
 import { check } from "../utils/errors.js";
 export function routes(config) {
+  // Service promises resolve after COMMIT. A rejected transaction never schedules work.
+  async function withMail(operation) {
+    const result = await operation;
+    if (!result?.replay) config.mail?.schedule();
+    return result;
+  }
   const { db, bucket, limit } = config,
     api = Router(),
     store = shop(db, bucket);
@@ -28,7 +34,8 @@ export function routes(config) {
     route(method, path, "customer", ...args);
   const admin = (method, path, ...args) =>
     route(method, "/admin" + path, "admin", ...args);
-  route("get", "/me", "user", {}, ({ user }) => user);
+  // Email verification commits in Supabase Auth before the browser refreshes /me.
+  route("get", "/me", "user", {}, ({ user }) => withMail(user));
   route(
     "patch",
     "/me",
@@ -122,7 +129,7 @@ export function routes(config) {
     "post",
     "/orders",
     { body: v.order },
-    (x) => f.checkout(db, x, true),
+    (x) => withMail(f.checkout(db, x, true)),
     201,
     limit(20),
   );
@@ -143,7 +150,7 @@ export function routes(config) {
       "post",
       "/orders/:id/cancel",
       { params, body: obj({ reason: str }) },
-      (x) => f.transition(db, x, true),
+      (x) => withMail(f.transition(db, x, true)),
     );
   }
   route(
@@ -162,7 +169,7 @@ export function routes(config) {
     f.shipmentDetail(db, await queries.shipment(db, x.params.id)),
   );
   admin("patch", "/shipments/:id/status", { params, body: v.transition }, (x) =>
-    f.transition(db, x),
+    withMail(f.transition(db, x)),
   );
 
   admin("get", "/overview", {}, () => reports.overview(db));

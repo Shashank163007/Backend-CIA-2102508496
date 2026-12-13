@@ -1,5 +1,7 @@
 # Shopsted transactional email
 
+On [Vercel Hobby](VERCEL.md), use the production Express entry and scheduled recovery instead of the standalone worker. The operator steps below cover local or persistent server operation. Both modes share migration 004, verified recipient selection, leases, retry rules and templates.
+
 The API and Auth never call SMTP directly for business events. Migration 004 adds shopsted_ops.email_outbox beside migration history. The 15 application tables and HTTP contracts stay the same. There is no public or admin send endpoint. The API runs independently of the worker.
 
 ## Operator setup
