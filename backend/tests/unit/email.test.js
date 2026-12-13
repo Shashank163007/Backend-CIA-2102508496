@@ -2,6 +2,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { renderEmail } from "../../src/services/email-template.js";
 import { createMailer } from "../../src/services/email.js";
+import { guardWorkerLogs } from "../../src/utils/worker-logging.js";
+import { Writable } from "node:stream";
+import { Console } from "node:console";
+
+test("worker survives asynchronous EPIPE when its launching console closes", async () => {
+  const pipe = () => new Writable({
+    write(_chunk, _encoding, done) {
+      setImmediate(() => done(Object.assign(new Error("closed"), { code: "EPIPE" })));
+    },
+  });
+  const stdout = pipe(), stderr = pipe();
+  guardWorkerLogs(stdout, stderr);
+  const closed = [stdout, stderr].map(stream => new Promise(resolve => stream.once("close", resolve)));
+  const logger = new Console({ stdout, stderr });
+  logger.info("sent");
+  logger.error("retry");
+  await Promise.all(closed);
+  assert.equal(stdout.errored.code, "EPIPE");
+  assert.equal(stderr.errored.code, "EPIPE");
+  assert.throws(() => stdout.emit("error", new Error("unrelated")), /unrelated/);
+});
 
 const origin = "https://shop.example.test";
 const order = {

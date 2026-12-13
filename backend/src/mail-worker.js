@@ -2,7 +2,9 @@ import dotenv from "dotenv";
 import { setTimeout as sleep } from "node:timers/promises";
 import { runtime } from "./config/runtime.js";
 import { createMailer, deliverNext } from "./services/email.js";
+import { guardWorkerLogs } from "./utils/worker-logging.js";
 
+guardWorkerLogs(process.stdout, process.stderr);
 dotenv.config({ quiet: true });
 let pool;
 let stopping = false;
