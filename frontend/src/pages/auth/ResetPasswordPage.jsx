@@ -120,6 +120,9 @@ export function ResetPasswordPage() {
             <div className="flex flex-col gap-xs">
               <span className="font-label text-label-md text-text-primary">Recovery code</span>
               <OtpInput value={otp} onChange={setOtp} disabled={submitting} />
+              <p className="font-body text-body-sm text-text-muted">
+                Paste or enter the {OTP_LENGTH}-digit recovery code from your email.
+              </p>
             </div>
           </>
         )}

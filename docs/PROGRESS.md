@@ -1,24 +1,31 @@
-﻿# Shopsted
+# Shopsted progress
 
-Transactional mail implemented locally. See [EMAIL.md](EMAIL.md). Migration 004 is pending approval. Ran npm.cmd --prefix backend test with isolated PostgreSQL and injected mail transport, 22 passed and zero failed. Existing SMTP settings passed offline validation. Tracking currently points to localhost. No worker started, live mail sent or remote configuration changed in this phase. Confirm native password-change notification settings in Supabase Auth before release.
+## v1.0.0-rc.1 · 13 December 2026
 
-Demonstration catalogue verified on Supabase. Ran npm.cmd --prefix backend test (15 passed), npm.cmd --prefix backend run seed:demo twice and node --env-file=backend/.env backend/src/demo-images.js. The second seed preserved record IDs and quantities. Six categories, 30 SKUs, 30 inventory rows, 1,136 units, 30 opening movements and 30 WebP illustrations. Verified live category filters, pages of 20 and 10, all product details, stock, prices and anonymous image downloads. No orders seeded.
+The customer storefront, administrator dashboard, Express API, database migrations and transactional mail worker are ready for this release candidate. No deployment was performed for this checkpoint.
 
-Remote migrations 001–003 verified. Runtime configuration complete. Verified TLS and the restricted login through the application pool, read access to all 15 RLS tables, denied schema creation, migration history access, role updates and tracking mutations. Started the backend with node src/server.js from backend. GET /api/v1/health returned HTTP 200 and ready on port 5000. No demo seed executed. Earlier local-only status below is historical.
+### Verified against live services
 
-Local migration tooling ready. CONTRACT_READY remains in effect. Git is now initialized. Earlier Git blockers below are historical. backend/src/migrate.js and package scripts use MIGRATION_DATABASE_URL only for operator commands. See DEPLOYMENT.md for migration, seed and password steps. API default and example port are 5000. Migration 003 covers accounts pending confirmation at installation. No remote changes.
+- Supabase migrations 001–004 were applied and verified. The application uses a restricted runtime role and verified PostgreSQL TLS. The 15 commerce tables have RLS enabled. The private operations schema holds migration history and the mail outbox.
+- The demonstration seed created 30 products across six categories, one warehouse, 30 inventory records and 30 public WebP illustrations. Replaying the seed preserved IDs and quantities. No fake orders or customers were seeded.
+- The operator verified signup and recovery OTP delivery. Both forms accept eight digits. One verified administrator was provisioned privately.
+- The operator completed the customer-to-admin workflow against live Supabase, including checkout, shipment updates, COD delivery and receipt of the final delivery email.
+- During that workflow the detached mail worker exited after a broken console pipe. Three unattempted intermediate updates were skipped once the order had been delivered. The delivery notification was accepted by Gmail on its first attempt. The worker now handles closed console pipes, and polling was verified after restart. The operator confirmed inbox receipt. See [mail operations](EMAIL.md).
 
-Ran npm.cmd --prefix backend test on isolated PostgreSQL 18. Final result 15 passed including parent, zero failed or skipped. Verified migration rollback, locking, ordered history, checksum drift, separate repeatable seed, RLS on 15 tables, restricted runtime login and pending profile backfill. Supabase project privileges, network, TLS and live Auth still require verification. Operator authorization required before remote migration. PostgreSQL client psql was unavailable on PATH for the later password step.
-A — CONTRACT_READY. API.md and DATABASE.md define v1 and 15 core tables including inventory_movements. Parallel ownership in AGENTS.md and IMPLEMENTATION.md. Updated README and UI-UX. Inspected six historical Stitch screens. Node v24.22.0, npm 11.19.1. git status --short and git remote failed because this directory lacks Git metadata. Operator must supply a checkout for commits. No application tests in A.
+### Final local release checks
 
-B — Created .gitignore, backend package and lock, .env.example, src/config, server, app, database/migrations/001–003 and database/seeds/001_demo.sql. Installed dependencies with npm.cmd --prefix backend install --save-exact express@5 pg @supabase/supabase-js zod helmet cors express-rate-limit multer dotenv sharp and npm.cmd --prefix backend install -D --save-exact supertest embedded-postgres@18.1.0-beta.16 prettier. npm reported zero vulnerabilities. Earlier PostgreSQL package selectors were unavailable. Health smoke test and isolated migration/seed test passed after correcting cleanup order. Windows sandbox blocked user lookup, so local PostgreSQL tests ran outside it.
+| Command | Result |
+| --- | --- |
+| `npm.cmd --prefix backend test` | 24 passed, 0 failed, 0 skipped on isolated PostgreSQL, including worker and retry regressions |
+| `npm.cmd --prefix frontend run lint` | Passed |
+| `npm.cmd --prefix frontend run build` | Passed. Vite warned about the main bundle exceeding 500 kB after minification. |
 
-C — Added routes, controllers, middleware, validators, repositories and services under backend/src. npm.cmd --prefix backend test reported 3 passing including the parent. Covered verification checks using identity fixtures, metadata isolation, address ownership and cart changes.
+The release review covered the Git index and all local commits for sensitive configuration and generated files. Only configuration templates and the public database CA belong in version control.
 
-D — Added constants/states and fulfilment repositories, services, routes and integration coverage. Same command reported 5 passing including the parent. Verified simultaneous retries, price mismatch, release, order privacy, status guards, dispatch, COD and public projection.
+### Pending before deployment
 
-E — Added admin repositories and services, upload middleware, dashboard queries, backend/tests/integration and unit checks. Same command reported 9 passing before final additions. Last-unit race, injected rollback, product deactivation, adjustment bounds and restricted grants passed.
+Set production origins, Auth redirect URLs and worker settings. Confirm the native Supabase password-change notification setting. Run deployed browser and service checks from [TESTING.md](TESTING.md), including a complete shipment notification sequence. The manual lifecycle check does not establish that every acceptance case passed in production.
 
-F — Updated README, DEPLOYMENT, TESTING and backend/render.yaml. Formatted with node backend/node_modules/prettier/bin/prettier.cjs --write backend/src backend/tests backend/package.json. Final npm.cmd --prefix backend test reported 11 passed including the parent, 0 failed, 0 skipped. Includes suspended accounts, client schema denial, session role checks and image validation. Branding search found no historical names or ID prefixes in owned sources.
+### Project records
 
-Operator action — Supply a Git checkout for versioning. Configure a dedicated Supabase project following DEPLOYMENT.md and authorize remote migration and seed separately. Configure local backend/.env privately, Auth, SMTP and Storage. Verify T01–T24 end to end before release. Live token, email, Storage, hosted database, browser and deployment checks remain unexecuted. No remote operations, provisioning, push or deployment.
+The v1 API and database contracts reached CONTRACT_READY before parallel frontend and backend development. The backend includes transactional stock reservation, idempotency, order snapshots, cancellation and dispatch, COD settlement, public tracking, product image controls and an operator-only provisioning command. See [setup](../README.md), [API](API.md), [database](DATABASE.md) and [deployment](DEPLOYMENT.md).

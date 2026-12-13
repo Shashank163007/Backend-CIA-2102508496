@@ -1,0 +1,496 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operations Dashboard — ParcelGrid Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#18181B',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#303033',
+        'accent': '#C2410C',
+        'on-accent': '#FFFFFF',
+        'accent-hover': '#AC3400',
+        'accent-light': '#FFF7ED',
+        'on-accent-light': '#9A3412',
+        'background': '#F7F7F5',
+        'on-background': '#18181B',
+        'surface': '#FFFFFF',
+        'on-surface': '#18181B',
+        'surface-subtle': '#F1F1EF',
+        'on-surface-subtle': '#52525B',
+        'border': '#E4E4E7',
+        'border-strong': '#C6C7C5',
+        'text-primary': '#18181B',
+        'text-secondary': '#52525B',
+        'text-muted': '#71717A',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bg': '#F0FDF4',
+        'on-success-bg': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-bg': '#FFFBEB',
+        'on-warning-bg': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-bg': '#FEF2F2',
+        'on-error-bg': '#991B1B',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-bg': '#EFF6FF',
+        'on-info-bg': '#1E40AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 350; }</style>
+</head>
+<body class="bg-background text-text-primary font-body min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Compact Administrator Sidebar (240px) -->
+  <aside class="hidden lg:flex w-60 shrink-0 bg-surface border-r border-border flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div>
+      <div class="h-14 px-lg border-b border-border flex items-center justify-between">
+        <a href="#admin" class="flex items-center gap-sm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke="#18181B" stroke-width="2"></rect>
+            <path d="M2 9H22M9 9V22" stroke="#18181B" stroke-width="1.75"></path>
+            <rect x="13" y="13" width="5" height="5" rx="1" fill="#C2410C"></rect>
+          </svg>
+          <span class="font-headline text-headline-sm text-text-primary">ParcelGrid</span>
+        </a>
+        <span class="font-mono text-mono-sm px-xs py-0.5 rounded bg-surface-subtle border border-border text-text-secondary">OPS</span>
+      </div>
+
+      <nav aria-label="Administrator navigation" class="p-sm flex flex-col gap-xs">
+        <a href="#overview" class="flex items-center gap-md px-md py-sm rounded-md bg-accent-light text-on-accent-light font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+          <span>Overview</span>
+        </a>
+        <a href="#products" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span>
+          <span>Products</span>
+        </a>
+        <a href="#categories" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span>
+          <span>Categories</span>
+        </a>
+        <a href="#inventory" class="flex items-center justify-between px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">warehouse</span>
+            <span>Inventory</span>
+          </span>
+          <span class="font-mono text-mono-sm text-warning tabular-nums">14</span>
+        </a>
+        <a href="#orders" class="flex items-center justify-between px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            <span>Orders</span>
+          </span>
+          <span class="font-mono text-mono-sm text-text-muted tabular-nums">64</span>
+        </a>
+        <a href="#shipments" class="flex items-center justify-between px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="flex items-center gap-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">local_shipping</span>
+            <span>Shipments</span>
+          </span>
+          <span class="font-mono text-mono-sm text-error tabular-nums">6</span>
+        </a>
+        <a href="#warehouses" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span>
+          <span>Warehouses</span>
+        </a>
+        <a href="#delivery" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">badge</span>
+          <span>Delivery Personnel</span>
+        </a>
+        <a href="#customers" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
+          <span>Customers</span>
+        </a>
+        <a href="#reports" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bar_chart</span>
+          <span>Reports</span>
+        </a>
+        <a href="#logs" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span>
+          <span>Activity Logs</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="p-md border-t border-border">
+      <div class="flex items-center gap-sm">
+        <div class="w-8 h-8 rounded-md bg-primary text-on-primary flex items-center justify-center font-label text-label-sm">AR</div>
+        <div class="flex flex-col leading-tight">
+          <span class="font-label text-label-sm text-text-primary">Ananya Rao</span>
+          <span class="font-body text-body-sm text-text-muted">Operations Lead</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Admin Workspace -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="h-14 bg-surface border-b border-border px-xl flex items-center justify-between gap-lg sticky top-0 z-20">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-xs font-label text-label-md text-text-muted">
+        <span>Operations</span>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+        <span class="text-text-primary">Overview</span>
+      </nav>
+
+      <div class="flex items-center gap-md">
+        <div class="relative hidden sm:block">
+          <span class="material-symbols-outlined text-[16px] text-text-muted absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" placeholder="Search Order ID, Tracking ID, or SKU..." class="h-9 w-72 pl-xl pr-md rounded-md border border-border bg-surface-subtle text-body-sm text-text-primary placeholder:text-text-muted focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+        <select aria-label="Warehouse filter" class="h-9 rounded-md border border-border bg-surface px-md font-label text-label-sm text-text-primary focus:border-primary">
+          <option>All Warehouses (4)</option>
+          <option>BLR-01 Bengaluru</option>
+          <option>BOM-02 Mumbai</option>
+          <option>DEL-03 Delhi NCR</option>
+        </select>
+        <button type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="h-9 px-md rounded-md border border-border bg-surface hover:bg-surface-subtle flex items-center gap-xs font-label text-label-sm text-text-primary">
+          <span class="material-symbols-outlined text-[16px] text-text-secondary" aria-hidden="true">download</span>
+          <span>Export CSV</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="p-xl flex flex-col gap-xl">
+      <!-- Page Heading -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+        <div>
+          <h1 class="font-headline text-headline-lg text-text-primary">Operations overview</h1>
+          <p class="font-body text-body-sm text-text-secondary">Order throughput, shipment lifecycle, and warehouse stock health · Updated 12 Dec 2026, 15:35 IST</p>
+        </div>
+        <div class="flex items-center gap-sm">
+          <button type="button" class="h-9 px-md rounded-md bg-primary text-on-primary hover:bg-primary-hover font-label text-label-sm">+ Add product</button>
+          <button type="button" class="h-9 px-md rounded-md bg-accent text-on-accent hover:bg-accent-hover font-label text-label-sm">Update shipment</button>
+        </div>
+      </div>
+
+      <!-- Compact Operational Metrics Grid -->
+      <section class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-md">
+        <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-muted">Total orders</span>
+          <span class="font-headline text-headline-md text-text-primary tabular-nums">12,480</span>
+          <span class="font-mono text-mono-sm text-success tabular-nums">+4.2% vs 7d</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-muted">Total revenue</span>
+          <span class="font-headline text-headline-md text-text-primary tabular-nums">₹1.84 Cr</span>
+          <span class="font-mono text-mono-sm text-success tabular-nums">+6.1% vs 7d</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-muted">Pending orders</span>
+          <span class="font-headline text-headline-md text-text-primary tabular-nums">64</span>
+          <span class="font-mono text-mono-sm text-text-secondary">Awaiting pack</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-muted">Active shipments</span>
+          <span class="font-headline text-headline-md text-text-primary tabular-nums">318</span>
+          <span class="font-mono text-mono-sm text-info">In transit</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-muted">Delivered</span>
+          <span class="font-headline text-headline-md text-text-primary tabular-nums">11,942</span>
+          <span class="font-mono text-mono-sm text-success tabular-nums">96.4% on-time</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-muted">Low-stock SKUs</span>
+          <span class="font-headline text-headline-md text-warning tabular-nums">14</span>
+          <span class="font-mono text-mono-sm text-warning">Restock needed</span>
+        </article>
+        <article class="bg-surface border border-border rounded-lg p-md flex flex-col gap-xs">
+          <span class="font-label text-label-sm text-text-muted">Exceptions</span>
+          <span class="font-headline text-headline-md text-error tabular-nums">6</span>
+          <span class="font-mono text-mono-sm text-error">Delayed / failed</span>
+        </article>
+      </section>
+
+      <!-- Operational Charts Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg">
+        <!-- Order Volume (7 Days) -->
+        <div class="lg:col-span-7 bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-border pb-md">
+            <div>
+              <h2 class="font-headline text-headline-sm text-text-primary">Order volume (Last 7 days)</h2>
+              <p class="font-body text-body-sm text-text-muted">Daily confirmed orders across all fulfilment hubs</p>
+            </div>
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums">Avg: 412 / day</span>
+          </div>
+          <div class="h-44 flex items-end justify-between gap-md pt-md px-sm">
+            <div class="flex-1 flex flex-col items-center gap-xs">
+              <span class="font-mono text-mono-sm text-text-muted tabular-nums">360</span>
+              <div class="w-full bg-primary rounded-t-sm h-24"></div>
+              <span class="font-mono text-mono-sm text-text-secondary">06 Dec</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-xs">
+              <span class="font-mono text-mono-sm text-text-muted tabular-nums">392</span>
+              <div class="w-full bg-primary rounded-t-sm h-28"></div>
+              <span class="font-mono text-mono-sm text-text-secondary">07 Dec</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-xs">
+              <span class="font-mono text-mono-sm text-text-muted tabular-nums">340</span>
+              <div class="w-full bg-primary rounded-t-sm h-20"></div>
+              <span class="font-mono text-mono-sm text-text-secondary">08 Dec</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-xs">
+              <span class="font-mono text-mono-sm text-text-muted tabular-nums">428</span>
+              <div class="w-full bg-primary rounded-t-sm h-32"></div>
+              <span class="font-mono text-mono-sm text-text-secondary">09 Dec</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-xs">
+              <span class="font-mono text-mono-sm text-text-muted tabular-nums">455</span>
+              <div class="w-full bg-primary rounded-t-sm h-36"></div>
+              <span class="font-mono text-mono-sm text-text-secondary">10 Dec</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-xs">
+              <span class="font-mono text-mono-sm text-text-muted tabular-nums">418</span>
+              <div class="w-full bg-primary rounded-t-sm h-28"></div>
+              <span class="font-mono text-mono-sm text-text-secondary">11 Dec</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-xs">
+              <span class="font-mono text-mono-sm text-accent tabular-nums">491</span>
+              <div class="w-full bg-accent rounded-t-sm h-36"></div>
+              <span class="font-mono text-mono-sm text-text-primary">Today</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Status Breakdown -->
+        <div class="lg:col-span-5 bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+          <div class="border-b border-border pb-md">
+            <h2 class="font-headline text-headline-sm text-text-primary">Delivery status breakdown</h2>
+            <p class="font-body text-body-sm text-text-muted">Active &amp; recent shipment distribution (388 shipments)</p>
+          </div>
+          <div class="flex flex-col gap-md py-xs">
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-label text-label-sm">
+                <span class="text-text-primary">In transit / Reached hub</span>
+                <span class="font-mono text-text-secondary tabular-nums">214 (55.2%)</span>
+              </div>
+              <div class="w-full h-2 bg-surface-subtle rounded-full overflow-hidden">
+                <div class="h-full bg-info w-[55%]"></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-label text-label-sm">
+                <span class="text-text-primary">Out for delivery</span>
+                <span class="font-mono text-text-secondary tabular-nums">104 (26.8%)</span>
+              </div>
+              <div class="w-full h-2 bg-surface-subtle rounded-full overflow-hidden">
+                <div class="h-full bg-accent w-[27%]"></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-label text-label-sm">
+                <span class="text-text-primary">Packed / Awaiting pickup</span>
+                <span class="font-mono text-text-secondary tabular-nums">64 (16.5%)</span>
+              </div>
+              <div class="w-full h-2 bg-surface-subtle rounded-full overflow-hidden">
+                <div class="h-full bg-primary w-[16%]"></div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="flex justify-between font-label text-label-sm">
+                <span class="text-error">Delayed / Attempt failed</span>
+                <span class="font-mono text-error tabular-nums">6 (1.5%)</span>
+              </div>
+              <div class="w-full h-2 bg-surface-subtle rounded-full overflow-hidden">
+                <div class="h-full bg-error w-[3%]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Orders Table + Inventory Alerts & Activity -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-lg items-start">
+        <!-- Recent Orders Table -->
+        <div class="xl:col-span-8 bg-surface border border-border rounded-lg overflow-hidden">
+          <div class="p-lg border-b border-border flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-text-primary">Recent orders</h2>
+            <a href="#all-orders" class="font-label text-label-sm text-accent hover:underline">Manage all orders</a>
+          </div>
+          <div class="overflow-x-auto" data-component-id="table-standard" data-component-type="table" data-component-variant="standard">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-subtle border-b border-border">
+                <tr>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-text-secondary">Order ID</th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-text-secondary">Customer</th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-text-secondary">Amount</th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-text-secondary">Payment</th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-text-secondary">Shipment</th>
+                  <th scope="col" class="px-md py-sm font-label text-label-sm text-text-secondary text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-md py-md font-mono text-mono-sm text-text-primary tabular-nums">PG-ORD-84921</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary">Rohan Mehta</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary tabular-nums">₹26,990</td>
+                  <td class="px-md py-md font-label text-label-sm text-text-secondary">COD</td>
+                  <td class="px-md py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-md bg-info-bg text-on-info-bg border border-border font-label text-label-sm">In transit</span>
+                  </td>
+                  <td class="px-md py-md text-right">
+                    <a href="#view" class="font-label text-label-sm text-accent hover:underline">Manage</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-md py-md font-mono text-mono-sm text-text-primary tabular-nums">PG-ORD-84920</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary">Priya Nair</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary tabular-nums">₹12,800</td>
+                  <td class="px-md py-md font-label text-label-sm text-text-secondary">COD</td>
+                  <td class="px-md py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-md bg-warning-bg text-on-warning-bg border border-border font-label text-label-sm">Packed</span>
+                  </td>
+                  <td class="px-md py-md text-right">
+                    <a href="#view" class="font-label text-label-sm text-accent hover:underline">Manage</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-md py-md font-mono text-mono-sm text-text-primary tabular-nums">PG-ORD-84918</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary">Vikram Deshmukh</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary tabular-nums">₹6,290</td>
+                  <td class="px-md py-md font-label text-label-sm text-text-secondary">COD</td>
+                  <td class="px-md py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-md bg-error-bg text-on-error-bg border border-border font-label text-label-sm">Delayed</span>
+                  </td>
+                  <td class="px-md py-md text-right">
+                    <a href="#view" class="font-label text-label-sm text-accent hover:underline">Resolve</a>
+                  </td>
+                </tr>
+                <tr class="hover:bg-surface-subtle">
+                  <td class="px-md py-md font-mono text-mono-sm text-text-primary tabular-nums">PG-ORD-84915</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary">Sneha Kulkarni</td>
+                  <td class="px-md py-md font-body text-body-sm text-text-primary tabular-nums">₹1,850</td>
+                  <td class="px-md py-md font-label text-label-sm text-text-secondary">COD</td>
+                  <td class="px-md py-md">
+                    <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded-md bg-success-bg text-on-success-bg border border-border font-label text-label-sm">Delivered</span>
+                  </td>
+                  <td class="px-md py-md text-right">
+                    <a href="#view" class="font-label text-label-sm text-text-secondary hover:text-text-primary">View</a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Inventory Alerts & Operational Activity -->
+        <div class="xl:col-span-4 flex flex-col gap-lg">
+          <div class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between border-b border-border pb-sm">
+              <h2 class="font-headline text-headline-sm text-text-primary">Inventory alerts</h2>
+              <a href="#inventory" class="font-label text-label-sm text-accent hover:underline">Adjust stock</a>
+            </div>
+            <div class="divide-y divide-border">
+              <div class="py-sm flex items-center justify-between gap-sm">
+                <div>
+                  <p class="font-label text-label-md text-text-primary">Bellroy Transit Workpack 20L</p>
+                  <p class="font-mono text-mono-sm text-text-muted">PG-ACC-1182 · BLR-01</p>
+                </div>
+                <span class="font-mono text-mono-sm text-warning tabular-nums">4 left</span>
+              </div>
+              <div class="py-sm flex items-center justify-between gap-sm">
+                <div>
+                  <p class="font-label text-label-md text-text-primary">Stagg Pour-Over Kettle Set</p>
+                  <p class="font-mono text-mono-sm text-text-muted">PG-HMK-2044 · BOM-02</p>
+                </div>
+                <span class="font-mono text-mono-sm text-error tabular-nums">0 left</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface border border-border rounded-lg p-lg flex flex-col gap-md">
+            <h2 class="font-headline text-headline-sm text-text-primary border-b border-border pb-sm">Operational activity</h2>
+            <div class="flex flex-col gap-sm">
+              <div class="flex flex-col">
+                <span class="font-body text-body-sm text-text-primary">Updated <span class="font-mono">PG-TRK-772940-IN</span> to In transit</span>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">Ananya Rao · 14:20 IST</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-body text-body-sm text-text-primary">Allocated 12 units of <span class="font-mono">PG-ELC-4092</span> at BLR-01</span>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">Karthik S. · 13:48 IST</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+
+
+</body></html>

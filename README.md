@@ -1,28 +1,43 @@
-﻿# Shopsted — Courier Tracking and Management System
-Discover. Shop. Receive.
+# Shopsted — Courier Tracking and Management System
 
-Single-vendor store with COD checkout and internal courier tracking. Backend Development CIA due 13 December 2026 EOD IST.
-https://github.com/Shashank163007/Backend-CIA-2102508496
+**Discover. Shop. Receive.**
 
-See [API](docs/API.md), [database](docs/DATABASE.md), [deployment](docs/DEPLOYMENT.md), [testing](docs/TESTING.md) and [progress](docs/PROGRESS.md).
+Shopsted is a single-vendor storefront with cash-on-delivery checkout and courier tracking. Customers can follow shipment events by tracking ID. Administrators manage products, stock, orders and delivery. Tracking reflects internal fulfilment updates. Prices use integer INR paise.
 
-## Backend setup
+## Release candidate v1.0.0-rc.1
 
-For transactional email, see [worker configuration and delivery safeguards](docs/EMAIL.md). The mail worker is a separate process.
-Use Node 24 LTS and npm 11. From the project root in PowerShell run
+The operator verified the customer-to-admin order lifecycle against live Supabase, including receipt of the delivery confirmation email. The local release checks passed with 24 backend tests, frontend lint and a production build. Hosting and deployed smoke tests are pending. See [verification notes](docs/PROGRESS.md).
+
+## Local setup
+
+Use Node.js 24 LTS and npm 11. From the project root in PowerShell, install dependencies and create any missing local configuration files.
 
 ```powershell
 npm.cmd --prefix backend ci
-npm.cmd --prefix backend test
+npm.cmd --prefix frontend ci
 if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (-not (Test-Path frontend/.env)) { Copy-Item frontend/.env.example frontend/.env }
 ```
 
-Create the local environment file only if absent. Follow [the operator runbook](docs/DEPLOYMENT.md) to configure Supabase and fill the empty settings. Then run
+Follow the [operator runbook](docs/DEPLOYMENT.md) for Supabase Auth, PostgreSQL, TLS, Storage and administrator provisioning. Set the frontend API base to `http://localhost:5000/api/v1` and use only the Supabase URL and publishable key for browser Auth. Keep migration access separate from the restricted API login. Never commit local environment files.
+
+Run these commands in separate terminals.
 
 ```powershell
 npm.cmd --prefix backend start
+npm.cmd --prefix frontend run dev
 ```
 
-In another terminal run `Invoke-RestMethod http://localhost:5000/api/v1/health`. The readiness check verifies the database role, schema and final table. It does not contact Auth, Storage or SMTP. Use [the API contract](docs/API.md) for requests. The frontend uses Supabase Auth directly and sends access tokens to Express for commerce. All prices are INR paise. Tracking reflects internal fulfilment updates.
+Open [the storefront](http://localhost:5173) and check [API readiness](http://localhost:5000/api/v1/health). Readiness checks PostgreSQL access. The [transactional email worker](docs/EMAIL.md) runs separately and sends real messages when enabled. Review the queue and configure the customer-facing origin before starting it.
 
-Only after operator approval, run `npm.cmd --prefix backend run migrate` from the project root. Demo data is a separate optional step with `npm.cmd --prefix backend run seed:demo`. See the operator runbook for role setup and TLS.
+## Verification
+
+```powershell
+npm.cmd --prefix backend test
+npm.cmd --prefix frontend run lint
+npm.cmd --prefix frontend run build
+```
+
+The backend suite starts temporary PostgreSQL and uses simulated Auth and SMTP responses. See [testing](docs/TESTING.md) for live checks. For a fresh authorized project, follow the runbook for migrations and optional demo data. The original Stitch screens in `design/stitch` are historical design references.
+
+[API contract](docs/API.md) · [Architecture](docs/ARCHITECTURE.md) · [Database](docs/DATABASE.md) · [ERD](docs/ERD.md) · [Security](docs/SECURITY.md)

@@ -1,0 +1,424 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shipment Tracking — PG-TRK-772940-IN — ParcelGrid</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#18181B',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#303033',
+        'accent': '#C2410C',
+        'on-accent': '#FFFFFF',
+        'accent-hover': '#AC3400',
+        'accent-light': '#FFF7ED',
+        'on-accent-light': '#9A3412',
+        'background': '#F7F7F5',
+        'on-background': '#18181B',
+        'surface': '#FFFFFF',
+        'on-surface': '#18181B',
+        'surface-subtle': '#F1F1EF',
+        'on-surface-subtle': '#52525B',
+        'border': '#E4E4E7',
+        'border-strong': '#C6C7C5',
+        'text-primary': '#18181B',
+        'text-secondary': '#52525B',
+        'text-muted': '#71717A',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-bg': '#F0FDF4',
+        'on-success-bg': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-bg': '#FFFBEB',
+        'on-warning-bg': '#92400E',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-bg': '#FEF2F2',
+        'on-error-bg': '#991B1B',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-bg': '#EFF6FF',
+        'on-info-bg': '#1E40AF',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Inter:wght@400;500;600&amp;family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 350; }</style>
+</head>
+<body class="bg-background text-text-primary font-body min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Storefront Header (Shell Parity) -->
+  <header class="bg-surface border-b border-border sticky top-0 z-30">
+    <div class="max-w-[1360px] mx-auto px-lg lg:px-xl h-16 flex items-center justify-between gap-lg">
+      <div class="flex items-center gap-lg shrink-0">
+        <a href="#home" class="flex items-center gap-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-md">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke="#18181B" stroke-width="2"></rect>
+            <path d="M2 9H22M9 9V22" stroke="#18181B" stroke-width="1.75"></path>
+            <rect x="13" y="13" width="5" height="5" rx="1" fill="#C2410C"></rect>
+          </svg>
+          <span class="font-headline text-headline-md text-text-primary tracking-tight">ParcelGrid</span>
+        </a>
+        <button type="button" class="hidden md:flex items-center gap-xs px-sm py-xs rounded-md border border-border bg-surface-subtle hover:border-border-strong transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">location_on</span>
+          <span class="font-body text-body-sm text-text-secondary">Deliver to</span>
+          <span class="font-mono text-mono-sm text-text-primary tabular-nums">Bengaluru 560001</span>
+          <span class="material-symbols-outlined text-[16px] text-text-muted" aria-hidden="true">expand_more</span>
+        </button>
+      </div>
+
+      <form class="hidden sm:flex flex-1 max-w-2xl items-center" role="search">
+        <div class="flex w-full h-10 rounded-md border border-border bg-surface overflow-hidden focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+          <select aria-label="Category filter" class="h-full bg-surface-subtle border-0 border-r border-border px-md font-label text-label-sm text-text-secondary focus:ring-0">
+            <option>All Categories</option>
+            <option>Electronics</option>
+          </select>
+          <input type="search" placeholder="Search products, brands, or SKUs..." class="flex-1 h-full border-0 px-md text-body-md text-text-primary placeholder:text-text-muted focus:ring-0">
+          <button type="submit" aria-label="Search products" class="h-full px-lg bg-primary text-on-primary hover:bg-primary-hover flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="flex items-center gap-sm lg:gap-md shrink-0">
+        <a href="#account" class="hidden lg:flex items-center gap-xs px-sm py-xs rounded-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-text-secondary" aria-hidden="true">person</span>
+          <div class="flex flex-col leading-tight">
+            <span class="font-label text-label-sm text-text-muted">Account</span>
+            <span class="font-label text-label-md text-text-primary">Rohan Mehta</span>
+          </div>
+        </a>
+        <a href="#orders" class="hidden md:flex items-center gap-xs px-sm py-xs rounded-md hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px] text-text-secondary" aria-hidden="true">package_2</span>
+          <span class="font-label text-label-md text-text-primary">Orders</span>
+        </a>
+        <a href="#wishlist" aria-label="Wishlist (2 items)" class="relative inline-flex items-center justify-center w-9 h-9 rounded-md border border-border bg-surface hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] text-text-primary" aria-hidden="true">favorite</span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute -top-1.5 -right-1.5 inline-flex items-center justify-center min-w-4 h-4 px-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums" aria-hidden="true">2</span>
+        </a>
+        <a href="#cart" aria-label="Shopping cart (3 items)" class="relative inline-flex items-center gap-xs h-9 px-md rounded-md border border-border bg-surface hover:bg-surface-subtle transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] text-text-primary" aria-hidden="true">shopping_cart</span>
+          <span class="hidden sm:inline font-label text-label-md text-text-primary">Cart</span>
+          <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-xs rounded-full bg-accent text-on-accent font-label text-label-sm tabular-nums" aria-hidden="true">3</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-lg lg:px-xl py-xl">
+    <!-- Tracking ID Lookup Bar -->
+    <section class="bg-surface border border-border rounded-lg p-lg mb-xl flex flex-col md:flex-row md:items-center justify-between gap-md">
+      <div>
+        <h1 class="font-headline text-headline-lg text-text-primary">Shipment tracking</h1>
+        <p class="font-body text-body-sm text-text-secondary">Enter a ParcelGrid tracking ID to view real-time fulfilment milestones.</p>
+      </div>
+      <form class="flex flex-col sm:flex-row gap-sm w-full md:w-auto">
+        <input type="text" value="PG-TRK-772940-IN" aria-label="Shipment tracking ID" class="h-10 sm:w-64 px-md rounded-md border border-border bg-surface font-mono text-mono-md text-text-primary focus:border-primary focus:ring-1 focus:ring-primary">
+        <button type="submit" data-component-id="button-accent" data-component-type="button" data-component-variant="primary" class="h-10 px-lg rounded-md bg-accent text-on-accent hover:bg-accent-hover font-label text-label-md whitespace-nowrap">Track shipment</button>
+      </form>
+    </section>
+
+    <!-- Shipment Summary Strip -->
+    <section class="bg-surface border border-border rounded-lg p-xl mb-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-lg border-b border-border pb-lg mb-lg">
+        <div class="flex flex-col gap-xs">
+          <div class="flex flex-wrap items-center gap-md">
+            <span class="font-mono text-headline-md text-text-primary tabular-nums">PG-TRK-772940-IN</span>
+            <button type="button" aria-label="Copy tracking ID" class="inline-flex items-center gap-xs h-7 px-sm rounded-md border border-border bg-surface-subtle hover:bg-surface text-text-secondary font-label text-label-sm">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+              <span>Copy ID</span>
+            </button>
+            <span data-component-id="badge-info" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-info-bg text-on-info-bg border border-border">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">local_shipping</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">In transit</span>
+            </span>
+          </div>
+          <p class="font-body text-body-sm text-text-secondary">Associated Order: <a href="#order" class="font-mono text-text-primary underline">PG-ORD-84921</a> · 1 item (WH-1000XM5 Wireless Headphones)</p>
+        </div>
+        <div class="flex items-center gap-sm">
+          <a href="#support" class="h-9 px-md rounded-md border border-border bg-surface hover:bg-surface-subtle font-label text-label-md text-text-primary inline-flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[18px] text-text-secondary" aria-hidden="true">support_agent</span>
+            <span>Delivery support</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg">
+        <div>
+          <span class="font-label text-label-sm text-text-muted">Estimated delivery</span>
+          <p class="font-headline text-headline-sm text-text-primary mt-xs">Mon, 14 Dec 2026</p>
+        </div>
+        <div>
+          <span class="font-label text-label-sm text-text-muted">Current known location</span>
+          <p class="font-headline text-headline-sm text-text-primary mt-xs">Pune Sortation Hub, MH</p>
+        </div>
+        <div>
+          <span class="font-label text-label-sm text-text-muted">Last updated</span>
+          <p class="font-mono text-mono-md text-text-primary mt-xs tabular-nums">12 Dec 2026, 14:20 IST</p>
+        </div>
+        <div>
+          <span class="font-label text-label-sm text-text-muted">Destination city</span>
+          <p class="font-headline text-headline-sm text-text-primary mt-xs">Bengaluru, KA (560001)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vertical 8-Stage Timeline + Detailed History & Delivery Info -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+      <!-- Left: Accessible Vertical Shipment Lifecycle Timeline -->
+      <section class="lg:col-span-7 bg-surface border border-border rounded-lg p-xl">
+        <div class="flex items-center justify-between border-b border-border pb-md mb-xl">
+          <h2 class="font-headline text-headline-md text-text-primary">Shipment progress</h2>
+          <span class="font-label text-label-sm text-text-muted tabular-nums">Stage 5 of 8</span>
+        </div>
+
+        <ol class="relative flex flex-col gap-lg" aria-label="Shipment lifecycle stages">
+          <!-- Stage 1: Completed -->
+          <li class="flex gap-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-success text-on-success flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </div>
+              <div class="w-px flex-1 bg-success mt-xs"></div>
+            </div>
+            <div class="pb-md flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <p class="font-headline text-headline-sm text-text-primary">Order placed</p>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">11 Dec 2026, 09:14 IST</span>
+              </div>
+              <p class="font-body text-body-sm text-text-secondary mt-xs">Order PG-ORD-84921 received via ParcelGrid storefront.</p>
+            </div>
+          </li>
+
+          <!-- Stage 2: Completed -->
+          <li class="flex gap-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-success text-on-success flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </div>
+              <div class="w-px flex-1 bg-success mt-xs"></div>
+            </div>
+            <div class="pb-md flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <p class="font-headline text-headline-sm text-text-primary">Order confirmed</p>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">11 Dec 2026, 09:42 IST</span>
+              </div>
+              <p class="font-body text-body-sm text-text-secondary mt-xs">Inventory allocated at Mumbai West Fulfilment Center (BOM-02).</p>
+            </div>
+          </li>
+
+          <!-- Stage 3: Completed -->
+          <li class="flex gap-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-success text-on-success flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </div>
+              <div class="w-px flex-1 bg-success mt-xs"></div>
+            </div>
+            <div class="pb-md flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <p class="font-headline text-headline-sm text-text-primary">Packed</p>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">11 Dec 2026, 15:10 IST</span>
+              </div>
+              <p class="font-body text-body-sm text-text-secondary mt-xs">Quality checked, sealed, and labeled with tracking ID PG-TRK-772940-IN.</p>
+            </div>
+          </li>
+
+          <!-- Stage 4: Completed -->
+          <li class="flex gap-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-success text-on-success flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+              </div>
+              <div class="w-px flex-1 bg-success mt-xs"></div>
+            </div>
+            <div class="pb-md flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <p class="font-headline text-headline-sm text-text-primary">Shipped</p>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">11 Dec 2026, 19:45 IST</span>
+              </div>
+              <p class="font-body text-body-sm text-text-secondary mt-xs">Dispatched from Mumbai West Fulfilment Center (BOM-02).</p>
+            </div>
+          </li>
+
+          <!-- Stage 5: Current -->
+          <li class="flex gap-md" aria-current="step">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-accent text-on-accent flex items-center justify-center shrink-0 ring-4 ring-accent-light">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">local_shipping</span>
+              </div>
+              <div class="w-px flex-1 bg-border mt-xs"></div>
+            </div>
+            <div class="pb-md flex-1 bg-accent-light border border-border rounded-md p-md">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <p class="font-headline text-headline-sm text-text-primary">In transit · Current stage</p>
+                <span class="font-mono text-mono-sm text-on-accent-light tabular-nums">12 Dec 2026, 14:20 IST</span>
+              </div>
+              <p class="font-body text-body-sm text-text-primary mt-xs">Arrived at Pune Regional Sortation Hub, Maharashtra. Scheduled for line-haul dispatch to Bengaluru.</p>
+            </div>
+          </li>
+
+          <!-- Stage 6: Pending -->
+          <li class="flex gap-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-surface-subtle border border-border-strong text-text-secondary flex items-center justify-center shrink-0">
+                <span class="font-mono text-mono-sm tabular-nums">6</span>
+              </div>
+              <div class="w-px flex-1 bg-border mt-xs"></div>
+            </div>
+            <div class="pb-md flex-1">
+              <p class="font-headline text-headline-sm text-text-secondary">Reached delivery hub</p>
+              <p class="font-body text-body-sm text-text-muted mt-xs">Pending arrival at Bengaluru Central Delivery Hub (BLR-01).</p>
+            </div>
+          </li>
+
+          <!-- Stage 7: Pending -->
+          <li class="flex gap-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-surface-subtle border border-border-strong text-text-secondary flex items-center justify-center shrink-0">
+                <span class="font-mono text-mono-sm tabular-nums">7</span>
+              </div>
+              <div class="w-px flex-1 bg-border mt-xs"></div>
+            </div>
+            <div class="pb-md flex-1">
+              <p class="font-headline text-headline-sm text-text-secondary">Out for delivery</p>
+              <p class="font-body text-body-sm text-text-muted mt-xs">Assigned to local delivery executive for doorstep handoff.</p>
+            </div>
+          </li>
+
+          <!-- Stage 8: Pending -->
+          <li class="flex gap-md">
+            <div class="flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-surface-subtle border border-border-strong text-text-secondary flex items-center justify-center shrink-0">
+                <span class="font-mono text-mono-sm tabular-nums">8</span>
+              </div>
+            </div>
+            <div class="flex-1">
+              <p class="font-headline text-headline-sm text-text-secondary">Delivered</p>
+              <p class="font-body text-body-sm text-text-muted mt-xs">Expected by Monday, 14 Dec 2026.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Right: Delivery Details & Scan History -->
+      <aside class="lg:col-span-5 flex flex-col gap-xl">
+        <!-- Delivery Address & Instructions -->
+        <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-text-primary border-b border-border pb-md">Delivery details</h2>
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-muted">Recipient</span>
+            <p class="font-label text-label-md text-text-primary">Rohan Mehta</p>
+            <p class="font-body text-body-sm text-text-secondary">42, 12th Main Road, Indiranagar, Bengaluru, Karnataka 560001</p>
+            <p class="font-mono text-mono-sm text-text-muted mt-xs tabular-nums">+91 98450 ••••2</p>
+          </div>
+          <div class="border-t border-border pt-md flex flex-col gap-xs">
+            <span class="font-label text-label-sm text-text-muted">Service &amp; payment</span>
+            <p class="font-body text-body-sm text-text-primary">Standard Delivery · Cash on delivery (₹26,990 due on delivery)</p>
+          </div>
+        </div>
+
+        <!-- Detailed Scan History -->
+        <div class="bg-surface border border-border rounded-lg p-xl flex flex-col gap-md">
+          <h2 class="font-headline text-headline-md text-text-primary border-b border-border pb-md">Tracking history</h2>
+          <div class="divide-y divide-border">
+            <div class="py-sm flex flex-col gap-xs">
+              <div class="flex justify-between gap-sm">
+                <span class="font-label text-label-md text-text-primary">Arrived at Pune Regional Sortation Hub</span>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">12 Dec, 14:20</span>
+              </div>
+              <span class="font-body text-body-sm text-text-secondary">Pune, Maharashtra · Scanned into line-haul bay 4</span>
+            </div>
+            <div class="py-sm flex flex-col gap-xs">
+              <div class="flex justify-between gap-sm">
+                <span class="font-label text-label-md text-text-primary">Departed Mumbai West Fulfilment Center</span>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">11 Dec, 19:45</span>
+              </div>
+              <span class="font-body text-body-sm text-text-secondary">Mumbai, Maharashtra · Manifest #PG-MNF-902</span>
+            </div>
+            <div class="py-sm flex flex-col gap-xs">
+              <div class="flex justify-between gap-sm">
+                <span class="font-label text-label-md text-text-primary">Packed &amp; labeled</span>
+                <span class="font-mono text-mono-sm text-text-muted tabular-nums">11 Dec, 15:10</span>
+              </div>
+              <span class="font-body text-body-sm text-text-secondary">Mumbai West Hub (BOM-02) · Weight: 0.68 kg</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="bg-surface border-t border-border mt-2xl">
+    <div class="max-w-[1360px] mx-auto px-lg lg:px-xl py-md flex flex-col sm:flex-row items-center justify-between gap-sm">
+      <p class="font-body text-body-sm text-text-muted">© 2026 ParcelGrid Commerce Pvt. Ltd. Bengaluru, India.</p>
+      <p class="font-mono text-mono-sm text-text-muted">Shop confidently. Track every step.</p>
+    </div>
+  </footer>
+
+
+
+</body></html>
